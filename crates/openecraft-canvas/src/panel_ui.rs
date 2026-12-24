@@ -1140,7 +1140,10 @@ pub const WALL_OPACITY: f32 = 0.6;
 /// Drawing layer of enclosure walls that are seen from the outside.
 const OUTER_WALLS: u8 = 6;
 
-const WIRE_COLOR: Color32 = Color32::from_rgb(40, 110, 230);
+const WIRE_COLOR: Color32 = {
+    let [r, g, b] = openecraft_core::export3d::WIRE_COLOR;
+    Color32::from_rgb(r, g, b)
+};
 const WIRE_DONE: Color32 = Color32::from_rgb(50, 170, 80);
 /// Opening angle of the door in the 3D view, unless set otherwise (radians).
 const DOOR_OPEN_ANGLE: f32 = 1.85;

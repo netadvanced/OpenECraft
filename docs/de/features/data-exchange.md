@@ -30,7 +30,8 @@ für Drahtkonfektionierautomaten; Aderendhülsen und Kabelschuhe auch in der St�
 mit einer UTF-8-Byte-Order-Mark, wie
 die Auswertungs-CSVs des Editors, damit Tabellenkalkulationen `mm²` und Umlaute anzeigen), Auswertungs-CSVs, SPS-Symboltabellen,
 NC-Daten von Montageplatten, der **Schaltschrankaufbau in 3D** als **glTF 2.0** (Viewer,
-Web, PLM; Meter, ein Knoten je Gehäuse und Element, Farben), **STEP AP214** (MCAD;
+Web, PLM; Meter, ein Knoten je Gehäuse und Element, Farben; mit der Option `wires` auch
+die verlegten Drähte, Kabel mit ihren Adern und Schläuche, die Tür geschlossen), **STEP AP214** (MCAD;
 facettierte Volumenkörper mit Farben, Millimeter, z nach oben), **IGES 5.3** (MCAD;
 B-Rep-Volumenkörper mit ebenen Flächen, offene Schalen für nicht geschlossene Netze,
 Farben und Namen), **IFC4** (BIM; ein Verteiler je Gehäuse mit seinen Komponenten als

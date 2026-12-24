@@ -28,7 +28,8 @@ cross-section, colour and length for wire processing machines; ferrules and term
 also in the BOM; with a UTF-8 byte order mark, as
 the report CSVs of the editor, so that spreadsheets show `mm²` and umlauts), report CSVs, PLC symbol tables,
 NC data of mounting plates, the **panel layout in 3D** as **glTF 2.0** (viewers, web,
-PLM; metres, one node per enclosure and item, colours), **STEP AP214** (MCAD;
+PLM; metres, one node per enclosure and item, colours; with the option `wires` also the
+routed wires, cables with their cores, and tubes, the door closed), **STEP AP214** (MCAD;
 faceted solids with colours, millimetres, z up), **IGES 5.3** (MCAD; B-rep solids
 with planar faces, open shells for non-closed meshes, colours and names), **IFC4**
 (BIM; a distribution board per enclosure with its components as triangulated

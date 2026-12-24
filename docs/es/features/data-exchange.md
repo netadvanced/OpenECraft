@@ -32,7 +32,9 @@ de hilos; las punteras y los terminales también en la lista de materiales; con 
 de orden de bytes UTF-8, como los CSV de informes del editor, para que las hojas de
 cálculo muestren `mm²` y las diéresis), CSV de informes, tablas de símbolos de PLC,
 datos NC de las placas de montaje, el **diseño del armario en 3D** como **glTF 2.0**
-(visores, web, PLM; metros, un nodo por envolvente y elemento, colores), **STEP AP214**
+(visores, web, PLM; metros, un nodo por envolvente y elemento, colores; con la
+opción `wires` también los hilos, los cables con sus conductores y los tubos tendidos,
+con la puerta cerrada), **STEP AP214**
 (MCAD; sólidos facetados con colores, milímetros, z hacia arriba), **IGES 5.3** (MCAD;
 sólidos B-rep con caras planas, cáscaras abiertas para mallas no cerradas, colores y
 nombres), **IFC4** (BIM; un cuadro de distribución por envolvente con sus componentes

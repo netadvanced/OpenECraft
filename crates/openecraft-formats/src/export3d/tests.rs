@@ -520,3 +520,93 @@ fn ifc_part_data_of_variants_and_of_devices_placed_without_a_part() {
     assert_eq!([value("PartNumber"), value("Manufacturer"), value("TypeNumber")], [Some("IFCIDENTIFIER('X.BASE.24V'),$"), Some("IFCLABEL('Maker'),$"), Some("IFCLABEL('B24'),$")]);
     assert!(value("Weight").is_some_and(|w| w.starts_with("IFCMASSMEASURE(0.5),#")), "{found:?}");
 }
+
+/// The solids of the lines alone, by enclosure.
+fn line_solids(prj: &Project) -> (Analysis, Vec<Vec<Solid>>) {
+    let an = openecraft_analysis::checked_analysis(prj);
+    let plain = scene(prj);
+    let mut scenes = plain.clone();
+    lines::add_lines(prj, &an, &mut scenes);
+    let added = scenes.iter().zip(&plain).map(|(with, without)| {
+        assert_eq!(with.solids[..without.solids.len()], without.solids[..], "the cabinet stays as it is");
+        with.solids[without.solids.len()..].to_vec()
+    });
+    let added = added.collect();
+    (an, added)
+}
+
+/// The demo project with its wires in the cable ducts, or all of them routed in 3D.
+fn wired(wires_3d: bool) -> Project {
+    let mut prj = demo_project();
+    prj.layout.routing.wires_3d = wires_3d;
+    prj
+}
+
+#[test]
+fn every_wire_and_cable_routed_is_a_solid() {
+    for wires_3d in [false, true] {
+        let prj = wired(wires_3d);
+        let (an, added) = line_solids(&prj);
+        let count = |start: &str| added.iter().flatten().filter(|s| s.name.starts_with(start)).count();
+        let cables = an.routing.items.iter().filter(|i| i.kind == openecraft_core::routing3d::RouteKind::Cable && i.routed());
+        assert_eq!(count("Cable "), cables.map(|c| c.legs.len().max(1)).sum::<usize>());
+        assert!(count("Cable ") > 0 && count("Core ") > 0);
+        let single = |w: &&panel::RoutedWire| !w.links_one_device() && !an.routing.item(&w.cable).is_some_and(|c| c.routed());
+        assert_eq!(count("Wire "), an.wiring.iter().filter(single).count(), "wires_3d {wires_3d}");
+        assert!(added.iter().flatten().all(|s| !s.triangles.is_empty()));
+    }
+}
+
+#[test]
+fn a_wire_ends_at_its_connection_points_and_stays_in_the_cabinet() {
+    for wires_3d in [false, true] {
+        let prj = wired(wires_3d);
+        let (an, added) = line_solids(&prj);
+        let mut checked = 0;
+        for w in an.wiring.iter().filter(|w| !w.links_one_device() && w.legs.is_empty() && !an.routing.item(&w.cable).is_some_and(|c| c.routed())) {
+            let e = &prj.layout.enclosures[w.enclosure];
+            let name = format!("{} - {}", w.from, w.to);
+            let of: Vec<&Solid> = added[w.enclosure].iter().filter(|s| s.name.starts_with("Wire ") && s.name.ends_with(&name)).collect();
+            assert!(!of.is_empty(), "{name}");
+            let corners: Vec<[f32; 3]> = of.iter().flat_map(|s| s.triangles.iter().flatten().copied()).collect();
+            let reach = openecraft_core::harness::outer_diameter(&w.cross_section) / 2.0 + 1.0;
+            for at in [w.door.0.or(w.terminals.0), w.door.1.or(w.terminals.1)].into_iter().flatten() {
+                let at = [at[0], e.height - at[1], at[2]];
+                let near = corners.iter().map(|q| openecraft_core::parts::vec3::dist(*q, at)).fold(f32::INFINITY, f32::min);
+                assert!(near <= reach, "{name} ends {near} mm from {at:?} (wires_3d {wires_3d})");
+                checked += 1;
+            }
+            let size = [e.width, e.height, e.depth];
+            assert!(corners.iter().all(|q| (0..3).all(|k| q[k] >= -1.0 && q[k] <= size[k] + 1.0)), "{name} leaves the cabinet (wires_3d {wires_3d})");
+        }
+        assert!(checked > 20, "{checked}");
+    }
+}
+
+#[test]
+fn a_two_colour_wire_is_striped() {
+    let mut prj = wired(true);
+    for w in prj.pages.iter_mut().flat_map(|p| &mut p.wires) {
+        w.color = "GNYE".into();
+    }
+    let (_, added) = line_solids(&prj);
+    let green_yellow = openecraft_core::potentials::color_parts("GNYE");
+    let striped = added.iter().flatten().find(|s| s.name.starts_with("Wire ") && !s.colors.is_empty()).expect("a striped wire");
+    let shown: HashSet<[u8; 3]> = striped.by_color().into_iter().map(|c| c.0).collect();
+    assert_eq!(shown, green_yellow.into_iter().collect());
+}
+
+#[test]
+fn gltf_has_the_lines_only_when_asked_for() {
+    let prj = demo_project();
+    let an = openecraft_analysis::checked_analysis(&prj);
+    let names = |text: &str| -> Vec<String> {
+        let v: serde_json::Value = serde_json::from_str(text).unwrap();
+        v["nodes"].as_array().unwrap().iter().map(|n| n["name"].as_str().unwrap().to_string()).collect()
+    };
+    let is_line = |n: &String| n.starts_with("Wire ") || n.starts_with("Cable -") || n.starts_with("Core ");
+    assert!(!names(&gltf(&prj)).iter().any(is_line));
+    let with = names(&gltf_with_lines(&prj, &an));
+    assert!(with.iter().any(is_line));
+    assert_eq!(with.iter().filter(|n| !is_line(n)).count(), names(&gltf(&prj)).len());
+}

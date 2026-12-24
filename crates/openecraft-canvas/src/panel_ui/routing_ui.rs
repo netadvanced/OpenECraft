@@ -19,12 +19,8 @@ use openecraft_ui::icons::{self, Icon};
 
 /// Colour of a class in the drawings.
 pub(super) fn class_color(c: Class) -> Color32 {
-    match c {
-        Class::Power => Color32::from_rgb(225, 80, 40),
-        Class::Control => Color32::from_rgb(40, 110, 230),
-        Class::Signal => Color32::from_rgb(150, 70, 210),
-        Class::Fluid => Color32::from_rgb(30, 170, 200),
-    }
+    let [r, g, b] = openecraft_core::export3d::class_color(c);
+    Color32::from_rgb(r, g, b)
 }
 
 /// What a line of the 3D routing belongs to (for picking).

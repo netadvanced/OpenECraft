@@ -7,6 +7,7 @@
 mod ifc;
 mod ifc_rooms;
 mod iges;
+mod lines;
 
 pub use ifc::ifc;
 pub use ifc_rooms::rooms_ifc;
@@ -75,6 +76,14 @@ fn json_str(s: &str) -> String {
 /// normals, one material per colour.
 pub fn gltf(prj: &Project) -> String {
     gltf_of(&prj.info.name, &scene(prj))
+}
+
+/// Like [`gltf`], with the routed wires, cables and tubes as solids of the enclosure they
+/// start in.
+pub fn gltf_with_lines(prj: &Project, an: &Analysis) -> String {
+    let mut scenes = scene(prj);
+    lines::add_lines(prj, an, &mut scenes);
+    gltf_of(&prj.info.name, &scenes)
 }
 
 /// Scenes as glTF 2.0: a node per scene with a child node and mesh per solid.

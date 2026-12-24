@@ -34,7 +34,9 @@ la nomenclature ; avec une marque d'ordre d'octets UTF-8, comme les CSV de rappo
 de l'éditeur, afin que les tableurs affichent `mm²` et les caractères accentués),
 CSV de rapports, tables de symboles API,
 données CN des plaques de montage, l'**implantation d'armoire en 3D** en **glTF 2.0**
-(visionneuses, web, PLM ; mètres, un noeud par armoire et par élément, couleurs),
+(visionneuses, web, PLM ; mètres, un noeud par armoire et par élément, couleurs ;
+avec l'option `wires` aussi les fils, les câbles avec leurs conducteurs et les tuyaux
+posés, la porte fermée),
 **STEP AP214** (MCAD ; solides facettés avec couleurs, millimètres, z vers le haut),
 **IGES 5.3** (MCAD ; solides B-rep à faces planes, coques ouvertes pour les maillages
 non fermés, couleurs et noms), **IFC4** (BIM ; un tableau de distribution par armoire

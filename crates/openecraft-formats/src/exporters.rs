@@ -28,6 +28,7 @@ const DEPTH: Param = optional("depth", Kind::Int, tr_const!("Colour depth in bit
 const QUALITY: Param = optional("quality", Kind::Int, tr_const!("Quality of a JPG, 1 to 100 (default: 90)")).range(*QUALITIES.start(), *QUALITIES.end());
 const PAPER: Param = optional_values("paper", tr_const!("Paper format every page is scaled to (default: the format of its plot frame)"), &["A0", "A1", "A2", "A3", "A4", "Letter", "Legal", "Tabloid"]);
 const MARGIN: Param = optional("margin", Kind::Num, tr_const!("Margin around the page in mm, with paper (default: 10)"));
+const WIRES: Param = optional("wires", Kind::Bool, tr_const!("With the routed wires, cables and tubes"));
 const LAYERS: Param = optional("layers", Kind::Bool, tr_const!("Layers a viewer can switch (one per drawing layer or kind of line)"));
 
 
@@ -229,9 +230,9 @@ fn entries() -> Vec<Exporter> {
         with_harnesses(prj)?;
         crate::export3d::harness_solidcraft(prj, an, a.str("harness")).map(Export::Binary)
     })
-    .exporter_with("gltf", tr_const!("Panel layout in 3D (glTF)"), "gltf", false, vec![], text(|prj, _, _| {
+    .exporter_with("gltf", tr_const!("Panel layout in 3D (glTF)"), "gltf", false, vec![WIRES], text(|prj, an, a| {
         with_layout(prj)?;
-        Ok(crate::export3d::gltf(prj))
+        Ok(if a.flag("wires") { crate::export3d::gltf_with_lines(prj, an) } else { crate::export3d::gltf(prj) })
     }))
     .exporter_with("step", tr_const!("Panel layout in 3D (STEP)"), "stp", false, vec![FILE], text(|prj, _, a| {
         with_layout(prj)?;

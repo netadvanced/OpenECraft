@@ -5,6 +5,7 @@
 //! The exchange files written from it (glTF, STEP, IGES, IFC, JT, Parasolid XT) are in
 //! `openecraft-formats`.
 
+use crate::model::routing3d::Class;
 use crate::model::Project;
 use crate::panel::{self, Enclosure, ItemKind, Role};
 use crate::parts::vec3::box_triangles;
@@ -102,6 +103,19 @@ fn color(kind: ItemKind) -> [u8; 3] {
         ItemKind::Device => [170, 186, 210],
         ItemKind::Accessory => [95, 100, 110],
         ItemKind::MountingPlate => [185, 189, 195],
+    }
+}
+
+/// Colour of a wire without a colour of its own.
+pub const WIRE_COLOR: [u8; 3] = [40, 110, 230];
+
+/// Colour of the cables and tubes of a class in the drawings and in 3D.
+pub fn class_color(c: Class) -> [u8; 3] {
+    match c {
+        Class::Power => [225, 80, 40],
+        Class::Control => [40, 110, 230],
+        Class::Signal => [150, 70, 210],
+        Class::Fluid => [30, 170, 200],
     }
 }
 
